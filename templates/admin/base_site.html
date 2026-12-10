@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<meta name="robots" content="noindex">
+<style>
+  /* Colores de la marca Naturate */
+  html[data-theme="light"], :root {
+    --primary: #263828;
+    --secondary: #3c5a3f;
+    --accent: #f6c065;
+    --primary-fg: #fff;
+    --header-color: #f6c065;
+    --header-branding-color: #f6c065;
+    --header-bg: #263828;
+    --header-link-color: #fff;
+    --breadcrumbs-bg: #3c5a3f;
+    --link-fg: #2f6b3a;
+    --link-hover-color: #C68B2D;
+    --link-selected-fg: #C68B2D;
+    --button-bg: #C68B2D;
+    --button-hover-bg: #A87321;
+    --default-button-bg: #263828;
+    --default-button-hover-bg: #1a281c;
+    --selected-row: #fdf3df;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+      --primary: #263828; --header-bg: #1a281c; --breadcrumbs-bg: #263828;
+      --button-bg: #C68B2D; --button-hover-bg: #A87321;
+      --default-button-bg: #3c5a3f; --link-fg: #9fd3a8; --selected-row: #3a3320;
+    }
+  }
+  html[data-theme="dark"] {
+    --primary: #263828; --header-bg: #1a281c; --breadcrumbs-bg: #263828;
+    --button-bg: #C68B2D; --button-hover-bg: #A87321;
+    --default-button-bg: #3c5a3f; --link-fg: #9fd3a8; --selected-row: #3a3320;
+  }
+  #header { border-bottom: 3px solid #C68B2D; }
+  /* Precios más cómodos de editar en la lista */
+  #result_list input[name$="-precio"] { width: 7em; font-weight: 600; }
+  #result_list input[name$="-orden"] { width: 3.5em; }
+  #result_list td, #result_list th { vertical-align: middle; }
+  #result_list .related-widget-wrapper-link { display: none; }
+  .ajuste-box { max-width: 720px; }
+  .ajuste-box table { width: 100%; }
+  .ajuste-box input[type=number] { width: 8em; }
+  .ver-tienda { margin-left: 8px; }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">🌿 Naturate</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

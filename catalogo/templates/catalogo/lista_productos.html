@@ -1,229 +1,441 @@
-<!DOCTYPE html>
+{% load l10n %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Naturate - Alimenta tu vida con lo bueno</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="description" content="Granolas, frutos secos, semillas, cereales, harinas y miel. Hacé tu pedido online y te lo llevamos a toda Córdoba Capital.">
+    <meta property="og:title" content="Naturate - Alimenta tu vida con lo bueno">
+    <meta property="og:description" content="Granolas • Frutos secos • Semillas • Cereales • Harinas • Miel. Envíos a toda Córdoba Capital.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=80">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#263828">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        /* Paleta de colores oficial de la distribuidora */
-        .bg-verde-flyer { background-color: #263828 !important; }
-        .text-verde-flyer { color: #263828 !important; }
-        
-        .btn-mostaza-flyer { background-color: #C68B2D !important; color: white !important; border: none; }
-        .btn-mostaza-flyer:hover { background-color: #A87321 !important; color: white !important; }
-        
-        .btn-outline-mostaza { border: 2px solid #C68B2D !important; color: #C68B2D !important; background: transparent; }
-        .btn-outline-mostaza:hover { background-color: #C68B2D !important; color: white !important; }
+        :root {
+            --verde: #263828;
+            --verde-2: #3c5a3f;
+            --mostaza: #C68B2D;
+            --mostaza-osc: #A87321;
+            --crema: #f6c065;
+            --fondo: #f7f5ef;
+        }
+        body { font-family: 'Nunito', system-ui, sans-serif; background: var(--fondo); color: #2b2b2b; padding-bottom: 80px; }
+        .bg-verde { background-color: var(--verde) !important; }
+        .text-verde { color: var(--verde) !important; }
+        .btn-mostaza { background: var(--mostaza); color: #fff; border: none; font-weight: 700; }
+        .btn-mostaza:hover, .btn-mostaza:focus { background: var(--mostaza-osc); color: #fff; }
+        .btn-outline-mostaza { border: 2px solid var(--mostaza); color: var(--mostaza); background: transparent; font-weight: 700; }
+        .btn-outline-mostaza:hover { background: var(--mostaza); color: #fff; }
+        .btn-whatsapp { background: #25D366; color: #fff; font-weight: 800; border: none; }
+        .btn-whatsapp:hover { background: #1ebe5a; color: #fff; }
+
+        /* Barra superior */
+        .navbar-brand { font-weight: 800; letter-spacing: .3px; }
+        .navbar-brand small { color: var(--crema); font-weight: 600; }
+
+        /* Portada */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+                        url('https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1400&q=70') center/cover;
+            border-bottom: 4px solid var(--mostaza);
+            color: #fff;
+        }
+        .hero h1 { color: var(--crema); font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+        .hero p { text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+        .hero .chip-info { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); border-radius: 50px; padding: .35rem .9rem; display: inline-block; margin: .25rem .25rem 0 0; font-weight: 700; backdrop-filter: blur(4px); }
+
+        /* Barra de búsqueda + secciones (fija al hacer scroll) */
+        .barra-filtros { position: sticky; top: 56px; z-index: 1010; background: var(--fondo); padding: .75rem 0 .5rem; box-shadow: 0 6px 10px -8px rgba(0,0,0,.25); }
+        .buscador { border-radius: 50px; padding-left: 2.6rem; border: 2px solid #e2ddd0; }
+        .buscador:focus { border-color: var(--mostaza); box-shadow: 0 0 0 .2rem rgba(198,139,45,.2); }
+        .buscador-wrap { position: relative; }
+        .buscador-wrap::before { content: "🔍"; position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); opacity: .6; }
+        .chips { display: flex; gap: .5rem; overflow-x: auto; padding: .6rem 0 .2rem; scrollbar-width: none; }
+        .chips::-webkit-scrollbar { display: none; }
+        .chips a { white-space: nowrap; border: 2px solid var(--verde); color: var(--verde); border-radius: 50px; padding: .25rem .9rem; text-decoration: none; font-weight: 700; font-size: .9rem; }
+        .chips a.activa, .chips a:hover { background: var(--verde); color: #fff; }
+
+        /* Secciones y tarjetas */
+        .seccion { scroll-margin-top: 170px; }
+        .seccion h2 { font-weight: 800; color: var(--verde); border-bottom: 3px solid var(--crema); display: inline-block; padding-bottom: .2rem; }
+        .card-producto { border: none; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
+        .card-producto:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.1); }
+        .card-producto .foto { aspect-ratio: 1 / 1; width: 100%; object-fit: cover; background: #ece7da; }
+        .card-producto .card-title { font-weight: 800; color: var(--verde); font-size: 1rem; line-height: 1.25; }
+        .card-producto .precio { font-weight: 800; font-size: 1.25rem; color: #1d1d1d; }
+        .card-producto .desc { font-size: .82rem; color: #6c6c6c; }
+        .badge-destacado { position: absolute; top: .6rem; left: .6rem; background: var(--mostaza); font-weight: 800; }
+        .sin-stock .foto { filter: grayscale(1); opacity: .55; }
+        .badge-sin-stock { position: absolute; top: .6rem; right: .6rem; background: #6c757d; font-weight: 800; }
+
+        /* Selector de cantidad dentro de la tarjeta */
+        .stepper { display: flex; align-items: center; justify-content: space-between; border: 2px solid var(--mostaza); border-radius: 8px; overflow: hidden; }
+        .stepper button { background: var(--mostaza); color: #fff; border: none; width: 42px; height: 38px; font-size: 1.2rem; font-weight: 800; }
+        .stepper button:hover { background: var(--mostaza-osc); }
+        .stepper span { font-weight: 800; }
+
+        /* Botón flotante del carrito (celular) */
+        .carrito-flotante { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 1030; border-radius: 50px; padding: .8rem 1.4rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); display: none; width: calc(100% - 32px); max-width: 420px; }
+        .carrito-flotante.visible { display: flex; justify-content: space-between; align-items: center; }
+
+        /* Carrito lateral */
+        .offcanvas-header { background: var(--verde); color: #fff; }
+        .item-carrito { border-bottom: 1px solid #eee; padding: .7rem 0; }
+        .item-carrito .stepper { width: 120px; }
+        .item-carrito .stepper button { width: 34px; height: 30px; font-size: 1rem; }
+
+        footer { background: var(--verde); color: #ddd; }
+        footer a { color: var(--crema); }
+
+        .toast-agregado { position: fixed; top: 70px; right: 16px; z-index: 1100; }
+        @media (max-width: 575px) {
+            .card-producto .card-body { padding: .7rem; }
+            .card-producto .precio { font-size: 1.1rem; }
+            .card-producto .card-title { font-size: .92rem; }
+            .hero .display-5 { font-size: 1.9rem; }
+        }
     </style>
 </head>
-<body class="bg-light">
+<body>
 
-    <nav class="navbar navbar-dark bg-verde-flyer mb-4 sticky-top">
+    <nav class="navbar navbar-dark bg-verde sticky-top">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">🛒 Naturate <span class="fs-6 fw-normal ms-2 d-none d-md-inline" style="color: #f6c065;">| Alimenta tu vida con lo bueno</span></span>
-            <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#carritoModal">
-                🛒 Carrito <span id="cart-count" class="badge bg-danger">0</span>
+            <a class="navbar-brand" href="#">🌿 Naturate <small class="fs-6 ms-2 d-none d-md-inline">| Alimenta tu vida con lo bueno</small></a>
+            <button class="btn btn-light fw-bold" data-bs-toggle="offcanvas" data-bs-target="#carrito" aria-controls="carrito">
+                🛒 <span class="d-none d-sm-inline">Carrito</span> <span id="cart-count" class="badge bg-danger">0</span>
             </button>
         </div>
     </nav>
-<div class="mb-5" style="background-image: url('https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; border-bottom: 4px solid #C68B2D;">
-        <div class="container-fluid py-5" style="background-color: rgba(0, 0, 0, 0.35);">
-            <div class="container text-white py-5">
-                <h1 class="display-4 fw-bold" style="color: #f6c065; text-shadow: 2px 2px 8px rgba(0,0,0,0.9);">Lo natural, al alcance de todos.</h1>
-                <p class="lead fs-3 mt-3 fw-bold" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9);">Granolas • Frutos secos • Semillas • Cereales • Harinas • Miel</p>
-                <p class="fs-4 mt-2 fw-bold" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9);">📍 Envíos a toda Córdoba Capital</p>
+
+    <header class="hero">
+        <div class="container py-5">
+            <h1 class="display-5 mb-2">Lo natural, al alcance de todos.</h1>
+            <p class="lead fw-bold mb-3">Granolas • Frutos secos • Semillas • Cereales • Harinas • Miel</p>
+            <span class="chip-info">📍 Envíos a toda Córdoba Capital</span>
+            <span class="chip-info">💬 Pedí por WhatsApp</span>
+        </div>
+    </header>
+
+    <div class="barra-filtros">
+        <div class="container">
+            <div class="buscador-wrap">
+                <input type="search" id="buscador" class="form-control form-control-lg buscador" placeholder="Buscar producto (ej: avena, maní)..." autocomplete="off">
             </div>
+            <nav class="chips" id="chips">
+                {% for categoria in categorias %}
+                    <a href="#seccion-{{ categoria.pk }}" data-seccion="seccion-{{ categoria.pk }}">{{ categoria.nombre }}</a>
+                {% endfor %}
+            </nav>
         </div>
     </div>
-    <div class="container">
-        <h2 class="mb-4">Catálogo de Productos</h2>
-        <input type="text" id="buscador" class="form-control mb-4" placeholder="🔍 Buscar producto (ej: avena, mani)...">
+
+    <main class="container mt-3">
+        <div id="sin-resultados" class="alert alert-warning text-center fs-5 d-none">
+            <strong>😔 ¡Ups!</strong> No encontramos productos con ese nombre.
+        </div>
 
         {% for categoria in categorias %}
-            <h3 class="mt-5 mb-3 text-verde-flyer border-bottom pb-2">{{ categoria.nombre }}</h3>
-            
-            <div class="row">
+        <section class="seccion mt-4" id="seccion-{{ categoria.pk }}">
+            <h2 class="h3 mb-3">{{ categoria.nombre }}</h2>
+            <div class="row g-3">
                 {% for producto in categoria.producto_set.all %}
-               <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        
-                        <!-- NUEVO: Lógica de la imagen del producto -->
-                        {% if producto.imagen_url %}
-                            <img src="{{ producto.imagen_url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height: 220px; object-fit: cover;">
-                        {% else %}
-                            <img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="{{ producto.nombre }}" style="height: 220px; object-fit: cover;">
-                        {% endif %}
+                <div class="col-6 col-md-4 col-lg-3 producto"
+                     data-id="{{ producto.pk|unlocalize }}"
+                     data-nombre="{{ producto.nombre }}"
+                     data-precio="{{ producto.precio|unlocalize }}"
+                     data-disponible="{{ producto.disponible|yesno:'1,0' }}"
+                     data-busqueda="{{ producto.nombre }} {{ producto.descripcion|default:'' }}">
+                    <div class="card card-producto h-100 position-relative {% if not producto.disponible %}sin-stock{% endif %}">
+                        {% if producto.destacado %}<span class="badge badge-destacado">⭐ Recomendado</span>{% endif %}
+                        {% if not producto.disponible %}<span class="badge badge-sin-stock">Sin stock</span>{% endif %}
+                        <img src="{{ producto.foto|default:'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=60' }}"
+                             class="foto" alt="{{ producto.nombre }}" loading="lazy" decoding="async"
+                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=60';">
                         <div class="card-body d-flex flex-column">
-                            <h5 class="card-title" style="color: #263828;"><strong>{{ producto.nombre }}</strong></h5>
-                            <h4 class="mb-3 text-dark">${{ producto.precio|floatformat:"0g" }}</h4>
-                            
-                            {% if producto.descripcion %}
-                                <p class="card-text text-muted small">{{ producto.descripcion }}</p>
-                            {% endif %}
-                            
-                            <button onclick="agregarAlCarrito('{{ producto.nombre }}', '{{ producto.precio }}')" class="btn btn-outline-mostaza w-100 mt-auto">Agregar al carrito</button>
+                            <h3 class="card-title">{{ producto.nombre }}</h3>
+                            {% if producto.descripcion %}<p class="desc mb-2">{{ producto.descripcion }}</p>{% endif %}
+                            <div class="precio mt-auto mb-2">${{ producto.precio|floatformat:"0g" }}</div>
+                            <div class="accion">
+                                {% if producto.disponible %}
+                                    <button type="button" class="btn btn-outline-mostaza w-100 btn-agregar">Agregar</button>
+                                {% else %}
+                                    <button type="button" class="btn btn-secondary w-100" disabled>Sin stock</button>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
             </div>
+        </section>
+        {% empty %}
+            <p class="text-muted my-5 text-center">Estamos cargando los productos. ¡Volvé en un ratito!</p>
         {% endfor %}
-    </div>
+    </main>
 
-    <div class="modal fade" id="carritoModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-verde-flyer text-white">
-                    <h5 class="modal-title">Tu Pedido</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <footer class="mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-1 fw-bold fs-5" style="color: var(--crema);">🌿 Naturate</p>
+            <p class="mb-1">Alimenta tu vida con lo bueno · Envíos a toda Córdoba Capital</p>
+            <p class="mb-0"><a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">💬 Escribinos por WhatsApp</a></p>
+        </div>
+    </footer>
+
+    <!-- Botón flotante (aparece cuando hay productos en el carrito) -->
+    <button class="btn btn-mostaza carrito-flotante" id="carrito-flotante" data-bs-toggle="offcanvas" data-bs-target="#carrito">
+        <span>🛒 Ver pedido (<span id="flotante-cant">0</span>)</span>
+        <strong id="flotante-total">$0</strong>
+    </button>
+
+    <!-- Carrito -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="carrito" aria-labelledby="carrito-titulo">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold" id="carrito-titulo">🛒 Tu pedido</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="lista-carrito" class="mb-3"></div>
+
+            <div id="datos-pedido" class="d-none">
+                <div class="d-flex justify-content-between fs-4 fw-bold mb-3">
+                    <span>Total</span><span id="total-carrito">$0</span>
                 </div>
-                <div class="modal-body">
-                    <ul id="lista-carrito" class="list-group mb-3">
-                        <li class="list-group-item text-muted">El carrito está vacío.</li>
-                    </ul>
-                    <div class="d-flex justify-content-between fs-5 mt-3">
-                        <strong>TOTAL:</strong>
-                        <strong id="total-carrito">$0.00</strong>
-                    </div>
+                <h6 class="fw-bold text-verde">Tus datos</h6>
+                <div class="mb-2">
+                    <input type="text" id="cli-nombre" class="form-control" placeholder="Tu nombre *" autocomplete="name">
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="vaciarCarrito()">Vaciar</button>
-                    <button type="button" class="btn text-white" style="background-color: #d4a373;" onclick="enviarPedido()">Enviar Pedido por WhatsApp</button>
+                <div class="btn-group w-100 mb-2" role="group">
+                    <input type="radio" class="btn-check" name="entrega" id="entrega-envio" value="Envío a domicilio" checked>
+                    <label class="btn btn-outline-secondary" for="entrega-envio">🚚 Envío</label>
+                    <input type="radio" class="btn-check" name="entrega" id="entrega-retiro" value="Retiro">
+                    <label class="btn btn-outline-secondary" for="entrega-retiro">🏠 Retiro</label>
                 </div>
+                <div class="mb-2" id="wrap-direccion">
+                    <input type="text" id="cli-direccion" class="form-control" placeholder="Dirección y barrio *" autocomplete="street-address">
+                </div>
+                <div class="mb-2">
+                    <select id="cli-pago" class="form-select">
+                        <option value="Efectivo">💵 Pago en efectivo</option>
+                        <option value="Transferencia">🏦 Transferencia</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <textarea id="cli-notas" class="form-control" rows="2" placeholder="Aclaraciones (opcional)"></textarea>
+                </div>
+                <div id="error-pedido" class="alert alert-danger py-2 d-none"></div>
+                <button type="button" class="btn btn-whatsapp btn-lg w-100 mb-2" id="btn-enviar">💬 Enviar pedido por WhatsApp</button>
+                <button type="button" class="btn btn-link text-secondary w-100" id="btn-vaciar">Vaciar carrito</button>
             </div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="toast-agregado">
+        <div id="toast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite" data-bs-delay="1500">
+            <div class="d-flex"><div class="toast-body" id="toast-texto">Agregado</div></div>
+        </div>
+    </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // ------------------ 1. LÓGICA DEL CARRITO ------------------
-        let carrito = [];
+    (function () {
+        const WHATSAPP = "{{ whatsapp|escapejs }}";
+        const CLAVE = 'naturate_carrito_v2';
+        const CLAVE_CLIENTE = 'naturate_cliente';
+        const fmt = n => '$' + Math.round(n).toLocaleString('es-AR');
+        const sinTildes = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-        function agregarAlCarrito(nombre, precioRaw) {
-            let precio = parseFloat(precioRaw.toString().replace(',', '.'));
-            let productoExistente = carrito.find(item => item.nombre === nombre);
+        // Catálogo actual (leído de la página, así los precios siempre son los vigentes)
+        const catalogo = {};
+        document.querySelectorAll('.producto').forEach(el => {
+            catalogo[el.dataset.id] = {
+                id: el.dataset.id,
+                nombre: el.dataset.nombre,
+                precio: parseFloat(el.dataset.precio),
+                disponible: el.dataset.disponible === '1',
+                el: el,
+            };
+        });
 
-            if (productoExistente) {
-                productoExistente.cantidad += 1;
-            } else {
-                carrito.push({ nombre: nombre, precio: precio, cantidad: 1 });
-            }
-            actualizarBurbuja();
-            renderizarCarrito();
+        // ---------- Carrito (se guarda en el navegador) ----------
+        let carrito = {};
+        try { carrito = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { carrito = {}; }
+        // Quitar productos que ya no existen o no tienen stock
+        Object.keys(carrito).forEach(id => {
+            if (!catalogo[id] || !catalogo[id].disponible || !(carrito[id] > 0)) delete carrito[id];
+        });
+
+        function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) {} }
+
+        function cambiar(id, delta) {
+            const nueva = (carrito[id] || 0) + delta;
+            if (nueva <= 0) delete carrito[id]; else carrito[id] = nueva;
+            guardar();
+            render();
         }
 
-        function actualizarBurbuja() {
-            let totalProductos = carrito.reduce((suma, item) => suma + item.cantidad, 0);
-            let contador = document.getElementById('cart-count');
-            if (contador) contador.innerText = totalProductos;
+        function lineas() {
+            return Object.entries(carrito).map(([id, cant]) => ({ ...catalogo[id], cantidad: cant }));
         }
 
-        function renderizarCarrito() {
-            let lista = document.getElementById('lista-carrito');
-            let totalElemento = document.getElementById('total-carrito');
-            let total = 0;
+        function render() {
+            const items = lineas();
+            const unidades = items.reduce((s, i) => s + i.cantidad, 0);
+            const total = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
 
-            if (!lista) return; 
-            lista.innerHTML = ''; 
+            document.getElementById('cart-count').textContent = unidades;
+            document.getElementById('flotante-cant').textContent = unidades;
+            document.getElementById('flotante-total').textContent = fmt(total);
+            document.getElementById('carrito-flotante').classList.toggle('visible', unidades > 0);
+            document.getElementById('total-carrito').textContent = fmt(total);
+            document.getElementById('datos-pedido').classList.toggle('d-none', items.length === 0);
 
-            if (carrito.length === 0) {
-                lista.innerHTML = '<li class="list-group-item text-muted">El carrito está vacío.</li>';
+            const lista = document.getElementById('lista-carrito');
+            if (items.length === 0) {
+                lista.innerHTML = '<p class="text-muted text-center my-4">Tu carrito está vacío.<br>¡Agregá productos del catálogo!</p>';
             } else {
-                carrito.forEach((item) => {
-                    let subtotal = item.precio * item.cantidad;
-                    total += subtotal;
-                    lista.innerHTML += `
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <div class="flex-grow-1">
-                                <strong>${item.nombre}</strong><br>
-                                <small class="text-muted">${item.cantidad} un. x $${item.precio.toLocaleString('es-AR')}</small>
+                lista.innerHTML = '';
+                items.forEach(i => {
+                    const fila = document.createElement('div');
+                    fila.className = 'item-carrito d-flex justify-content-between align-items-center gap-2';
+                    fila.innerHTML = `
+                        <div class="flex-grow-1">
+                            <div class="fw-bold"></div>
+                            <small class="text-muted">${fmt(i.precio)} c/u</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="stepper mb-1">
+                                <button type="button" data-delta="-1" aria-label="Quitar uno">−</button>
+                                <span>${i.cantidad}</span>
+                                <button type="button" data-delta="1" aria-label="Agregar uno">+</button>
                             </div>
-                            <div class="d-flex align-items-center">
-                                <span class="me-3 fw-bold">$${subtotal.toLocaleString('es-AR', {minimumFractionDigits: 2})}</span>
-                                <button class="btn btn-sm btn-outline-danger" onclick="eliminarItem('${item.nombre}')" title="Restar 1 unidad">❌</button>
-                            </div>
-                        </li>
-                    `;
+                            <strong>${fmt(i.precio * i.cantidad)}</strong>
+                        </div>`;
+                    fila.querySelector('.fw-bold').textContent = i.nombre;
+                    fila.querySelectorAll('button').forEach(b => b.addEventListener('click', () => cambiar(i.id, +b.dataset.delta)));
+                    lista.appendChild(fila);
                 });
             }
-            if (totalElemento) totalElemento.innerText = '$' + total.toLocaleString('es-AR', {minimumFractionDigits: 2});
-        }
 
-        function eliminarItem(nombre) {
-            let producto = carrito.find(item => item.nombre === nombre);
-            if (producto) {
-                if (producto.cantidad > 1) {
-                    producto.cantidad -= 1;
+            // Actualizar botones de cada tarjeta
+            Object.values(catalogo).forEach(p => {
+                if (!p.disponible) return;
+                const accion = p.el.querySelector('.accion');
+                const cant = carrito[p.id] || 0;
+                if (cant > 0) {
+                    accion.innerHTML = `<div class="stepper"><button type="button" data-delta="-1" aria-label="Quitar uno">−</button><span>${cant}</span><button type="button" data-delta="1" aria-label="Agregar uno">+</button></div>`;
                 } else {
-                    carrito = carrito.filter(item => item.nombre !== nombre);
+                    accion.innerHTML = '<button type="button" class="btn btn-outline-mostaza w-100" data-delta="1">Agregar</button>';
                 }
-            }
-            actualizarBurbuja();
-            renderizarCarrito();
+            });
         }
 
-        function vaciarCarrito() {
-            carrito = []; 
-            actualizarBurbuja(); 
-            renderizarCarrito(); 
-        }
-
-        function enviarPedido() {
-            if (carrito.length === 0) {
-                alert("¡El carrito está vacío!");
-                return;
-            }
-            let texto = "¡Hola! Quiero hacer este pedido:\n\n";
-            carrito.forEach(i => texto += `▪️ ${i.cantidad} un. ${i.nombre} - $${(i.precio * i.cantidad).toLocaleString('es-AR')}\n`);
-            let total = carrito.reduce((s, i) => s + (i.precio * i.cantidad), 0);
-            texto += `\n*TOTAL: $${total.toLocaleString('es-AR', {minimumFractionDigits: 2})}*`;
-            window.open(`https://wa.me/5493516590247?text=${encodeURIComponent(texto)}`, '_blank');
-        }
-
-        // ------------------ 2. LÓGICA DEL BUSCADOR ------------------
-        // Le agregamos un seguro extra para que cargue solo cuando la página está lista
-        document.addEventListener("DOMContentLoaded", function() {
-            let inputBuscador = document.getElementById('buscador');
-            
-            if (inputBuscador) {
-                inputBuscador.addEventListener('keyup', function() {
-                    let textoBusqueda = this.value.toLowerCase();
-                    let tarjetas = document.querySelectorAll('.col-md-4'); 
-                    let encontrados = 0;
-
-                    tarjetas.forEach(tarjeta => {
-                        let tituloElemento = tarjeta.querySelector('.card-title');
-                        if (tituloElemento) {
-                            let nombreProducto = tituloElemento.innerText.toLowerCase();
-                            if (nombreProducto.includes(textoBusqueda)) {
-                                tarjeta.style.display = ''; 
-                                encontrados++;
-                            } else {
-                                tarjeta.style.display = 'none'; 
-                            }
-                        }
-                    });
-
-                    // Manejo del cartel "Producto no encontrado"
-                    let mensaje = document.getElementById('mensaje-no-encontrado');
-                    if (!mensaje) {
-                        mensaje = document.createElement('div');
-                        mensaje.id = 'mensaje-no-encontrado';
-                        mensaje.className = 'alert alert-warning text-center mt-3 fs-5 shadow-sm';
-                        mensaje.innerHTML = '<strong>😔 ¡Ups!</strong> No encontramos ningún producto con ese nombre.';
-                        inputBuscador.parentNode.insertBefore(mensaje, inputBuscador.nextSibling);
-                    }
-
-                    if (encontrados === 0 && textoBusqueda !== "") {
-                        mensaje.style.display = 'block';
-                    } else {
-                        mensaje.style.display = 'none';
-                    }
-                });
+        // Clicks en las tarjetas (un solo listener para todas)
+        document.querySelector('main').addEventListener('click', e => {
+            const btn = e.target.closest('[data-delta], .btn-agregar');
+            if (!btn) return;
+            const card = btn.closest('.producto');
+            const delta = btn.dataset.delta ? +btn.dataset.delta : 1;
+            cambiar(card.dataset.id, delta);
+            if (delta > 0) {
+                document.getElementById('toast-texto').textContent = '✅ ' + card.dataset.nombre + ' agregado';
+                bootstrap.Toast.getOrCreateInstance(document.getElementById('toast')).show();
             }
         });
+
+        // ---------- Datos del cliente (se recuerdan para la próxima) ----------
+        const campos = ['cli-nombre', 'cli-direccion', 'cli-pago', 'cli-notas'];
+        try {
+            const guardado = JSON.parse(localStorage.getItem(CLAVE_CLIENTE)) || {};
+            campos.forEach(c => { if (guardado[c] && c !== 'cli-notas') document.getElementById(c).value = guardado[c]; });
+            if (guardado.entrega === 'Retiro') document.getElementById('entrega-retiro').checked = true;
+        } catch (e) {}
+
+        function entrega() { return document.querySelector('input[name=entrega]:checked').value; }
+        function toggleDireccion() { document.getElementById('wrap-direccion').classList.toggle('d-none', entrega() === 'Retiro'); }
+        document.querySelectorAll('input[name=entrega]').forEach(r => r.addEventListener('change', toggleDireccion));
+        toggleDireccion();
+
+        document.getElementById('btn-enviar').addEventListener('click', () => {
+            const items = lineas();
+            const val = id => document.getElementById(id).value.trim();
+            const error = document.getElementById('error-pedido');
+            const faltan = [];
+            if (!val('cli-nombre')) faltan.push('tu nombre');
+            if (entrega() !== 'Retiro' && !val('cli-direccion')) faltan.push('la dirección');
+            if (items.length === 0) faltan.push('algún producto');
+            if (faltan.length) {
+                error.textContent = 'Falta completar ' + faltan.join(' y ') + '.';
+                error.classList.remove('d-none');
+                return;
+            }
+            error.classList.add('d-none');
+
+            try {
+                const datos = { entrega: entrega() };
+                campos.forEach(c => datos[c] = val(c));
+                localStorage.setItem(CLAVE_CLIENTE, JSON.stringify(datos));
+            } catch (e) {}
+
+            const total = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
+            let t = '¡Hola Naturate! 🌿 Quiero hacer este pedido:\n\n';
+            items.forEach(i => t += `▪️ ${i.cantidad} x ${i.nombre} — ${fmt(i.precio * i.cantidad)}\n`);
+            t += `\n*TOTAL: ${fmt(total)}*\n\n`;
+            t += `👤 ${val('cli-nombre')}\n`;
+            t += entrega() === 'Retiro' ? '🏠 Retiro en persona\n' : `🚚 Envío a: ${val('cli-direccion')}\n`;
+            t += `💳 Pago: ${val('cli-pago')}\n`;
+            if (val('cli-notas')) t += `📝 ${val('cli-notas')}\n`;
+            window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`, '_blank');
+        });
+
+        document.getElementById('btn-vaciar').addEventListener('click', () => {
+            if (confirm('¿Vaciar el carrito?')) { carrito = {}; guardar(); render(); }
+        });
+
+        // ---------- Buscador (ignora tildes y busca también en ingredientes) ----------
+        const buscador = document.getElementById('buscador');
+        buscador.addEventListener('input', () => {
+            const q = sinTildes(buscador.value.trim());
+            let total = 0;
+            document.querySelectorAll('.seccion').forEach(sec => {
+                let visibles = 0;
+                sec.querySelectorAll('.producto').forEach(p => {
+                    const ok = !q || sinTildes(p.dataset.busqueda).includes(q);
+                    p.classList.toggle('d-none', !ok);
+                    if (ok) visibles++;
+                });
+                sec.classList.toggle('d-none', visibles === 0);
+                total += visibles;
+            });
+            document.getElementById('sin-resultados').classList.toggle('d-none', total > 0);
+        });
+
+        // ---------- Resaltar la sección visible en la barra de chips ----------
+        const chips = document.querySelectorAll('#chips a');
+        if ('IntersectionObserver' in window) {
+            const obs = new IntersectionObserver(entradas => {
+                entradas.forEach(en => {
+                    if (en.isIntersecting) {
+                        chips.forEach(c => {
+                            const activa = c.dataset.seccion === en.target.id;
+                            c.classList.toggle('activa', activa);
+                            if (activa) {
+                                const cont = c.parentElement;
+                                cont.scrollTo({ left: c.offsetLeft - cont.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' });
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-180px 0px -60% 0px' });
+            document.querySelectorAll('.seccion').forEach(s => obs.observe(s));
+        }
+
+        render();
+    })();
     </script>
 </body>
 </html>

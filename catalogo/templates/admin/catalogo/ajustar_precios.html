@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Inicio</a> &rsaquo;
+  <a href="{% url 'admin:catalogo_producto_changelist' %}">Productos</a> &rsaquo;
+  Ajustar precios
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="ajuste-box">
+  <p>Vas a ajustar el precio de <strong>{{ productos|length }}</strong> producto{{ productos|length|pluralize }}.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for p in productos %}
+      <input type="hidden" name="{{ action_checkbox_name }}" value="{{ p.pk }}">
+    {% endfor %}
+    <input type="hidden" name="action" value="ajustar_precios">
+
+    {{ form.non_field_errors }}
+    <div class="form-row">
+      <label for="{{ form.tipo.id_for_label }}"><strong>{{ form.tipo.label }}</strong></label>
+      {{ form.tipo }}
+    </div>
+    <div class="form-row">
+      {{ form.porcentaje.errors }}
+      <label for="{{ form.porcentaje.id_for_label }}"><strong>{{ form.porcentaje.label }}</strong></label>
+      {{ form.porcentaje }}
+      <div class="help">{{ form.porcentaje.help_text }}</div>
+    </div>
+    <div class="form-row">
+      <label for="{{ form.redondeo.id_for_label }}"><strong>{{ form.redondeo.label }}</strong></label>
+      {{ form.redondeo }}
+    </div>
+
+    <h3 style="margin-top:20px">Vista previa con {{ pct_preview }}{% if productos|length > 15 %} (primeros 15){% endif %}</h3>
+    <table>
+      <thead><tr><th>Producto</th><th>Precio actual</th><th>Precio nuevo</th></tr></thead>
+      <tbody>
+      {% for p, nuevo in preview %}
+        <tr><td>{{ p.nombre }}</td><td>${{ p.precio|floatformat:"0g" }}</td><td><strong>${{ nuevo|floatformat:"0g" }}</strong></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="submit-row" style="margin-top:20px">
+      <input type="submit" name="preview" value="Actualizar vista previa">
+      <input type="submit" name="aplicar" value="Aplicar a todos" class="default">
+      <a href="{% url 'admin:catalogo_producto_changelist' %}" class="button cancel-link">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

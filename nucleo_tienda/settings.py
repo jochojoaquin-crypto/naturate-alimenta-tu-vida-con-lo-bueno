@@ -10,22 +10,43 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# ---------------------------------------------------------------------------
+# Producción vs. desarrollo
+# En PythonAnywhere el proyecto vive en /home/<usuario>/..., ahí se considera
+# producción (DEBUG apagado). Se puede forzar con la variable DJANGO_DEBUG=1/0.
+# ---------------------------------------------------------------------------
+EN_SERVIDOR = str(BASE_DIR).startswith('/home/')
+DEBUG = os.environ.get('DJANGO_DEBUG', '0' if EN_SERVIDOR else '1') == '1'
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# La clave secreta NO va en el código: se lee de la variable DJANGO_SECRET_KEY
+# o del archivo secret_key.txt (que no se sube a GitHub).
+_archivo_clave = BASE_DIR / 'secret_key.txt'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or (
+    _archivo_clave.read_text().strip() if _archivo_clave.exists() else ''
+)
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError("Falta secret_key.txt o la variable DJANGO_SECRET_KEY")
+    SECRET_KEY = 'solo-para-desarrollo-local-no-usar-en-produccion'
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-**o)*1mha7re_eh6&4m=3f$drvix$1d2gzka^!+9grjhx1do_k'
+ALLOWED_HOSTS = ['naturate.pythonanywhere.com', 'localhost', '127.0.0.1']
+CSRF_TRUSTED_ORIGINS = ['https://naturate.pythonanywhere.com']
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
 
-ALLOWED_HOSTS = ['*']
+# Número de WhatsApp que recibe los pedidos (formato internacional, sin +)
+WHATSAPP_NUMERO = '5493516590247'
 
 
 # Application definition
@@ -55,7 +76,7 @@ ROOT_URLCONF = 'nucleo_tienda.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -116,6 +137,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
